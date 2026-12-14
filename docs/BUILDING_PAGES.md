@@ -12,7 +12,8 @@ Built: `/our-nests` (from **`docs/wireframes/our-nests.md`**; sections in `src/c
 and `/virtualtour` (the 360° Virtual Tour, formerly `/field-notes`, which redirects; from
 **`docs/wireframes/virtual-tour.md`**; sections in `src/components/sections/virtual-tour/`) and `/gallery` (the photo
 wall that was on `/virtualtour` until 2026-10-31; `src/components/sections/gallery/`).
-All pages in the menu are built.
+All pages in the menu are built. `/blog` and `/blog/[slug]` (the farm blog, posts from Sanity; sections in
+`src/components/sections/blog/`, data in `src/lib/blog.ts`, setup in `docs/BLOG.md`) are built too.
 
 Pages still to build (all currently fall through to the branded 404, `src/app/not-found.tsx`):
 
@@ -29,7 +30,8 @@ Pages still to build (all currently fall through to the branded 404, `src/app/no
   `/our-nests#cottages`, `/our-nests#dormitories`, `/group-enquiries#corporate`, `#schools`, `#day-outings`, `#events`.
   Nav links (`NAV_LINKS` in `src/lib/site.ts`, client's menu 2026-10-26): Home, Stay (`/our-nests`), Experiences
   (`/the-living-farm`), Groups & Events (`/group-enquiries`), Farm to Table (`/the-living-farm#soil-to-table`),
-  360° Virtual Tour (`/virtualtour`), Gallery (`/gallery`, added 2026-10-31), Gau Seva (`/the-living-farm#gau-seva`). The header shows them in one row from
+  360° Virtual Tour (`/virtualtour`), Gallery (`/gallery`, added 2026-10-31), Gau Seva (`/the-living-farm#gau-seva`), Blog (`/blog`, added 2026-12-14; nine links still fit one row at
+  1280px, with about 21px to spare on each side). The header shows them in one row from
   `xl` (1280px); below that the StaggeredMenu holds them.
 
 ## 2. Stack and project rules
@@ -49,6 +51,9 @@ Every page wraps its sections in `SiteShell` (`src/components/SiteShell.tsx`): s
 booking/WhatsApp buttons and scrolling behave identically everywhere.
 
 - `<SiteShell intro>` plays the page-load `IntroVeil` — homepage only.
+- `<SiteShell free>` turns touch snapping off for that page (`data-free-scroll` on `<main>` + an `html:has()` rule in
+  `globals.css`) and drops the end-of-page snap marker. SmoothScroll already scrolls freely when a page has no
+  `[data-snap]`. The blog pages use it.
 - Touch screens snap with CSS `mandatory` on every page, so a page whose only `data-snap` is the hero would pull
   visitors back to the top. Either make every section a one-screen `data-snap` page (as `/our-nests` and the
   homepage do), or add a free-scroll mode to `SiteShell` that turns snapping off for that page.
@@ -138,6 +143,12 @@ From `src/components/bits/` (React Bits, rebuilt in the brand system):
 3. Review `git diff` after any `shadcn add` — it may touch `globals.css` or `package.json`; revert anything unwanted.
 
 ## 7. Content, images and copy
+
+- **Blog:** posts come only from Sanity, fetched at build time (never in the browser). Never write or invent posts.
+  The build must pass with zero posts: with no project ID `src/lib/blog.ts` returns nothing, and `/blog/[slug]`
+  prerenders one placeholder slug (`__no_posts__`, a 404) because Next 16.4 rejects an empty
+  `generateStaticParams`. `dynamicParams = false` is why `cacheComponents` is off in dev too (the two can't be
+  combined). Sanity images use `imageUrl()` from `src/lib/blog.ts`; the export loader adds `w=` and `auto=format`.
 
 - **Copy:** from `docs/SITEMAP.md` and the wireframe's direction; voice is simple, everyday words people relate to (the client asked for this over poetic lines), and honest. Sentence case.
   Never lorem ipsum. Never invent reviews, prices, ratings, awards or facts — ask, or leave a clearly named TODO.

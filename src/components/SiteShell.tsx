@@ -10,7 +10,7 @@ import { Footer } from "@/components/sections/Footer";
  * revealed beneath it, the floating booking button, all inside
  * SmoothScroll. `intro` plays the page-load veil (homepage only).
  */
-export function SiteShell({ children, intro = false }: { children: ReactNode; intro?: boolean }) {
+export function SiteShell({ children, intro = false, free = false }: { children: ReactNode; intro?: boolean; free?: boolean }) {
   return (
     <SmoothScroll>
       <a
@@ -22,12 +22,12 @@ export function SiteShell({ children, intro = false }: { children: ReactNode; in
       <Navbar />
       {/* Page content sits above the sticky footer with a solid background — the footer is revealed beneath it.
           overflow-x: clip keeps anything stray from widening the page on phones (it isn't a scroll box, so nothing else changes). */}
-      <main id="main" tabIndex={-1} className="relative z-10 overflow-x-clip bg-paper outline-none">
+      <main id="main" data-free-scroll={free || undefined} tabIndex={-1} className="relative z-10 overflow-x-clip bg-paper outline-none">
         {children}
       </main>
       <Footer />
       {/* touch screens: in-flow end-of-page snap stop (desktop ignores it; the footer stays free there) */}
-      <div data-snap-end="" aria-hidden="true" className="-mt-px h-px" />
+      {!free && <div data-snap-end="" aria-hidden="true" className="-mt-px h-px" />}
       <FloatingActions />
       {intro ? <IntroVeil /> : null}
     </SmoothScroll>

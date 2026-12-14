@@ -1,3 +1,4 @@
+export const SITE_URL = "https://www.abhishtaagrifarmstay.com";
 export const WHATSAPP_NUMBER = "919945794925";
 /** A WhatsApp chat with the farm, opened with a message already written. */
 export const whatsappUrl = (message: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -52,4 +53,5 @@ export const NAV_LINKS = [
   { label: "Virtual Tour", href: "/virtualtour" },
   { label: "Gallery", href: "/gallery" },
   { label: "Gau Seva", href: "/gau-seva" },
+  { label: "Blog", href: "/blog" },
 ] as const;

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { preconnect } from "react-dom";
 import { DM_Sans, Fraunces } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "./meadow.css";
 
@@ -23,7 +24,7 @@ const dmSans = DM_Sans({
 const UI_VARIANT = process.env.NEXT_PUBLIC_UI_VARIANT === "classic" ? undefined : "meadow";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.abhishtaagrifarmstay.com"),
+  metadataBase: new URL(SITE_URL),
   title: "Abhishta Agri Farm Stay — a farm stay 90 km from Bangalore",
   description:
     "AC cottages and family rooms on a working farm near Kunigal, every meal included: nature walks, Gau Seva cow cuddling, fruit picking, a pool and bonfire evenings, 90 km from Bangalore.",

@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 // - Each page becomes <page>/index.html.
 // - Images: there's no image server, so scripts/export-images.mjs writes every photo at a few widths after the build
 //   and src/lib/image-loader.ts points each <img srcset> at them; phones get the small ones.
-// - Cache Components / Partial Prefetching need a running Next.js server, so they're off in this mode.
+// - Both modes prerender the same closed set of blog slugs. dynamicParams=false requires Cache Components off.
 // - The /field-notes redirect moves to the server's own config (deploy/.htaccess, deploy/nginx.conf).
 const staticExport = process.env.STATIC_EXPORT === "1";
 
@@ -23,8 +23,7 @@ const nextConfig: NextConfig = {
         },
       }
     : {
-        cacheComponents: true,
-        partialPrefetching: true,
+        images: { remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io", pathname: "/images/**" }] },
         // the old name of the 360° tour page
         async redirects() {
           return [{ source: "/field-notes", destination: "/virtualtour", permanent: true }];

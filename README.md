@@ -4,7 +4,8 @@ Website for Abhishta Agri Farm Stay, a farm stay 90 km from Bangalore. Live prev
 Next.js (App Router) · TypeScript · Tailwind CSS 4 · GSAP + ScrollTrigger · Lenis.
 
 All five pages are built: the homepage (`/`), Our nests (`/our-nests`), The living farm (`/the-living-farm`), Group
-enquiries (`/group-enquiries`) and the 360° Virtual Tour (`/virtualtour`; `/field-notes` redirects there).
+enquiries (`/group-enquiries`) and the 360° Virtual Tour (`/virtualtour`; `/field-notes` redirects there), plus the
+farm blog (`/blog`), written by the farm staff in Sanity Studio (see `docs/BLOG.md`).
 
 ## Run it
 ```bash
@@ -27,6 +28,16 @@ The live site is plain files: no Node.js needed on the server.
 
 Nginx instead of Apache: use `deploy/nginx.conf`.
 
+**Automatic deploys** (`.github/workflows/deploy.yml`): every push to `main`, a manual run, or a post published in
+Sanity (webhook → `repository_dispatch` `sanity-publish`) runs `npm run export` with the Sanity variables and uploads
+`out/` with FTP-Deploy-Action. It uploads only changed files and deletes only files it uploaded itself (its state file
+`.ftp-deploy-sync-state.json` on the server). Setup steps, secrets and the webhook: `docs/BLOG.md`.
+
+**Blog content** is read from Sanity at build time only (`src/lib/blog.ts`), so posts are plain HTML. Set
+`NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` (see `.env.example`); without them the build still
+passes and `/blog` shows its "first post is on its way" state. The Studio lives in `studio/` (its own package,
+outside the site's build and lint) and is deployed with `npx sanity deploy` to abhishta.sanity.studio.
+
 ## Look
 The site renders the **Meadow** design (`src/app/meadow.css`). Only Meadow is checked now. The original
 "classic" look is still in the code (`npm run ui:classic`, port 3004), but it isn't maintained. See `docs/design-looks.md`.
@@ -36,7 +47,7 @@ The site renders the **Meadow** design (`src/app/meadow.css`). Only Meadow is ch
   Stay with us (flip cards) · A day on the farm · Bring your group (sliding cards) · Reviews (a stacked deck) ·
   Around the farm (the illustrated map, just before the footer).
 - **Header** — sticky: clear over the hero, a solid bar in the band's tone once you scroll. From 1280px: logo, the
-  seven menu links and a bold Enquire button in one row; smaller screens keep Enquire · logo · Menu.
+  nine menu links and a bold Enquire button in one row; smaller screens keep Enquire · logo · Menu.
 - **Our nests** — Explore / Our nests hero · Choose your nest · The cottages · Nandagokula (the group rooms) ·
   Nature's comforts · Beyond your door · Plan your stay.
 - **The living farm** — The living / farm hero · Work the land (bento with the orchard in 360°) · Animals, carts and
@@ -47,6 +58,10 @@ The site renders the **Meadow** design (`src/app/meadow.css`). Only Meadow is ch
   (venues in 360°) · Get a group quote (a three-step form that opens WhatsApp).
 - **360° Virtual Tour** (`/virtualtour`) — a full-screen 360° tour with place pills · Photos from the farm (a
   calm drifting wall) · How to reach us · Ask us anything. (Around the farm moved to the end of the homepage.)
+- **Blog** (`/blog`, `/blog/<slug>`) — free scroll (no snapping). The list: the newest post as a large card, then a
+  grid of the rest, or a friendly empty state. A post: title, summary, date, reading time, tags, cover, the article
+  (about 68 characters a line), 2–3 related posts and a Book / WhatsApp band. Each post has its own meta description,
+  canonical, Open Graph image and BlogPosting JSON-LD, and is listed in the generated `sitemap.xml`.
 - *(formerly Field notes)* — Around the farm (nearby places; the
   bird's-eye view turns to face each) · Photos from the farm · How to reach us (map, contact) · Ask us anything.
 
@@ -63,7 +78,7 @@ The client's final photos (web-ready, 1600 px) live in `public/images/client-pho
 ## Project layout
 ```
 src/
-  app/                 layout, homepage, our-nests/, 404, globals.css (base tokens + classic look), meadow.css (the site's look)
+  app/                 layout, homepage, our-nests/, blog/ (list + [slug]), sitemap.ts (build-time sitemap), 404, globals.css (base tokens + classic look), meadow.css (the site's look)
   components/
     sections/          one file per homepage section, in page order:
                        Hero · About · Preview360 · Stays · DayOnFarm · Groups · Reviews · Footer
@@ -74,6 +89,7 @@ src/
     sections/group-enquiries/  GroupsHero · Corporate · DayOutings · Schools · Events · GroupQuote, plus groups.ts
                        (the day's stops and their 360° views, occasions, venues, group types)
     sections/virtual-tour/  AtlasHero · Around · Gallery · FindUs · AskUs, plus atlas.ts (places, nearby, inclusions)
+    sections/blog/     PostCard (cards + tags) · PostBody (Portable Text article)
     sections/PageHero  the inner-page hero the inner pages use
     forms              form fields shared by the enquiry forms
     bits/              React Bits components rebuilt in the brand system:
@@ -85,8 +101,12 @@ src/
   lib/
     site.ts            booking + WhatsApp URLs, contact details, socials, nav links
     tour.ts            360° scene type and links into the full tour
+    blog.ts            Sanity client, GROQ queries (list, one post, related), image URLs; build time only
+    image-loader.ts    static-export image loader (local photo widths; cdn.sanity.io w= + auto=format)
     intro.ts           intro-veil hand-off signal the hero animations wait for
   assets/brand/        logo.png
+studio/                Sanity Studio (own package.json): the `post` schema, deployed to abhishta.sanity.studio
+.github/workflows/     deploy.yml: export + FTP upload on push to main, manual run or Sanity publish
 scripts/
   tour-scenes.mjs      builds public/tour/scenes.xml (only the scenes the site shows, hotspots stripped)
 public/
@@ -96,6 +116,7 @@ public/
   tour/scenes.xml      generated 360° config (don't edit by hand)
 docs/
   BUILDING_PAGES.md    guide for building pages (auto-loaded via CLAUDE.md / AGENTS.md)
+  BLOG.md              blog setup: Studio deploy, editors, GitHub secrets, token, Sanity webhook, publishing
   DESIGN_GUIDELINES.md · SITEMAP.md · design-looks.md
   wireframes/          page wireframes with verified facts (our-nests.md, the-living-farm.md, group-enquiries.md)
   reference/           Relume wireframe export (all pages) and the original React Bits sources

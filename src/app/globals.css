@@ -116,6 +116,10 @@ html {
   }
 }
 
+html:has(main[data-free-scroll]) {
+  scroll-snap-type: none;
+}
+
 /* Tabbing never parks focus under the fixed navbar or the floating buttons. */
 main :is(a, button, input, select, summary) {
   scroll-margin-top: 96px;
